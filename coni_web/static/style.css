@@ -1,0 +1,717 @@
+/* ===== colores y medidas (se cambian aqui y se actualiza todo) ===== */
+:root {
+    --selva: #0b2523;            /* fondo oscuro detras del chat */
+    --esmeralda: #07594f;        /* verde CONALEP: encabezado y mensajes del usuario */
+    --esmeralda-osc: #064d44;
+    --jaguar: #2fd3bd;           /* verde brillante de los dibujos del avatar */
+    --fondo-chat: #f3f7f6;
+    --burbuja-coni: #dcece7;
+    --texto: #173b36;
+    --texto-suave: #5f7f78;
+    --fondo-form: #ffffff;
+    --borde: #cdddd9;
+    --error: #b3261e;
+    --alto: 100dvh;              /* JavaScript lo ajusta cuando sale el teclado */
+}
+
+/* modo oscuro: se activa solo si el telefono o la computadora lo usan */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fondo-chat: #0f1f1e;
+        --burbuja-coni: #1d3a36;
+        --texto: #e2f1ee;
+        --texto-suave: #93b3ad;
+        --fondo-form: #142a28;
+        --borde: #2b4a46;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--selva);
+    color: var(--texto);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;            /* en celular solo se mueve el chat, no la pagina */
+}
+
+/* se oculta el cuadro que guarda los iconos */
+.sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+}
+
+/* todos los iconos son lineas redondeadas del color del texto */
+svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.oculto {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--jaguar);
+    outline-offset: 2px;
+}
+
+/* ===== contenedor principal ===== */
+.app {
+    width: 100%;
+    max-width: 760px;
+    height: 100vh;               /* respaldo para navegadores viejos */
+    height: var(--alto);
+    background: var(--fondo-chat);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* en computadora el chat se ve como una tarjeta centrada */
+@media (min-width: 800px) {
+    body {
+        padding: 20px;
+    }
+
+    .app {
+        height: min(900px, calc(var(--alto) - 40px));
+        border-radius: 22px;
+        box-shadow: 0 10px 40px #0007;
+    }
+}
+
+/* ===== encabezado ===== */
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* env(...) deja espacio para la muesca (notch) y la barra del iPhone */
+    padding: max(10px, env(safe-area-inset-top)) 12px 10px 16px;
+    background: var(--esmeralda);
+    color: #fff;
+}
+
+.encabezado .avatar {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--jaguar);
+}
+
+.titulo {
+    flex: 1;
+    min-width: 0;
+}
+
+.titulo h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+
+.titulo p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: #bfeee6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.acciones {
+    display: flex;
+    gap: 2px;
+}
+
+/* ===== botones con icono ===== */
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.icono {
+    width: 44px;                 /* 44 px es el tamaño minimo comodo para el dedo */
+    height: 44px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+}
+
+.icono svg {
+    width: 22px;
+    height: 22px;
+}
+
+.icono:hover {
+    background: #ffffff26;
+}
+
+.icono[aria-pressed="true"] {    /* lectura en voz alta activada */
+    background: var(--jaguar);
+    color: var(--selva);
+}
+
+.icono.oscuro {                  /* iconos sobre fondo claro */
+    color: var(--esmeralda);
+}
+
+.icono.oscuro:hover {
+    background: var(--burbuja-coni);
+}
+
+@media (prefers-color-scheme: dark) {
+    .icono.oscuro {
+        color: var(--jaguar);
+    }
+}
+
+.icono.chico {
+    width: 36px;
+    height: 36px;
+}
+
+.icono:disabled,
+.enviar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ===== zona de mensajes ===== */
+#chat {
+    flex: 1;
+    padding: 18px 14px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+}
+
+.mensaje {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.mensaje.usuario {
+    justify-content: flex-end;
+}
+
+.avatar-mini {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.columna {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    max-width: min(82%, 540px);
+}
+
+.usuario .columna {
+    align-items: flex-end;
+}
+
+.burbuja {
+    padding: 11px 15px;
+    border-radius: 18px 18px 18px 6px;
+    background: var(--burbuja-coni);
+    color: var(--texto);
+    line-height: 1.45;
+    white-space: pre-wrap;       /* respeta los saltos de linea y las viñetas */
+    overflow-wrap: anywhere;     /* los enlaces largos no rompen la burbuja */
+}
+
+.usuario .burbuja {
+    border-radius: 18px 18px 6px 18px;
+    background: var(--esmeralda);
+    color: #fff;
+}
+
+.burbuja:empty {
+    display: none;
+}
+
+/* texto extra que aparece con "Leer más" */
+.detalle {
+    padding: 11px 15px;
+    border-left: 4px solid var(--jaguar);
+    border-radius: 6px 14px 14px 6px;
+    background: var(--burbuja-coni);
+    line-height: 1.45;
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* botones pequeños debajo de la respuesta */
+.acciones-msg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid var(--esmeralda);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--esmeralda);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.mini svg {
+    width: 16px;
+    height: 16px;
+}
+
+.mini:hover,
+.mini[aria-pressed="true"] {
+    background: var(--esmeralda);
+    color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    .mini {
+        border-color: var(--jaguar);
+        color: var(--jaguar);
+    }
+
+    .mini:hover,
+    .mini[aria-pressed="true"] {
+        background: var(--jaguar);
+        color: var(--selva);
+    }
+}
+
+/* enlaces a las fuentes: abren en otra pestaña */
+.enlaces {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.enlace {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--fondo-form);
+    color: var(--texto);
+    text-decoration: none;
+    min-height: 44px;
+}
+
+.enlace:hover {
+    border-color: var(--esmeralda);
+}
+
+.enlace span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.enlace b {
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.enlace small {
+    color: var(--texto-suave);
+    font-size: 0.78rem;
+}
+
+.enlace svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    color: var(--esmeralda);
+}
+
+.meta {
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+}
+
+/* ===== fotos y audios dentro de los mensajes ===== */
+.foto {
+    display: block;
+    max-width: min(260px, 100%);
+    max-height: 320px;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.audio-burbuja {
+    padding: 8px 10px;
+    border-radius: 18px 18px 6px 18px;
+    background: var(--esmeralda);
+}
+
+.audio-burbuja audio {
+    display: block;
+    width: 230px;
+    max-width: 100%;
+    height: 38px;
+}
+
+.transcripcion {
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--texto-suave);
+    max-width: 260px;
+}
+
+/* ===== "Coni está escribiendo..." (tres puntos que suben y bajan) ===== */
+.escribiendo {
+    display: flex;
+    gap: 5px;
+    padding: 15px 16px;
+}
+
+.escribiendo i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--esmeralda);
+    animation: salto 1s infinite ease-in-out;
+}
+
+.escribiendo i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.escribiendo i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes salto {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ===== respuestas rapidas ===== */
+.sugerencias {
+    display: flex;
+    gap: 8px;
+    padding: 4px 14px 8px;
+    overflow-x: auto;            /* en celular se desliza de lado */
+    scrollbar-width: none;
+}
+
+.sugerencias:empty {
+    display: none;
+}
+
+.chip {
+    flex: none;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--fondo-form);
+    color: var(--esmeralda);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+
+.chip:hover {
+    background: var(--burbuja-coni);
+}
+
+@media (prefers-color-scheme: dark) {
+    .chip {
+        color: var(--jaguar);
+    }
+}
+
+/* ===== barras de foto adjunta y de grabacion ===== */
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    background: var(--burbuja-coni);
+    font-size: 0.88rem;
+}
+
+.barra img {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.barra span {
+    flex: 1;
+}
+
+.grabando-barra {
+    background: #fde7e5;
+    color: #5c1a15;
+}
+
+@media (prefers-color-scheme: dark) {
+    .grabando-barra {
+        background: #4a1f1c;
+        color: #ffd9d5;
+    }
+}
+
+.punto {
+    flex: none !important;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--error);
+    animation: latido 1s infinite;
+}
+
+@keyframes latido {
+    50% { opacity: 0.25; }
+}
+
+/* ===== caja para escribir ===== */
+#formulario {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    background: var(--fondo-form);
+    border-top: 1px solid var(--borde);
+}
+
+#pregunta {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: var(--fondo-chat);
+    color: var(--texto);
+    font: inherit;
+    font-size: 1rem;             /* 16 px o mas: evita el zoom automatico del iPhone */
+}
+
+#pregunta::placeholder {
+    color: var(--texto-suave);
+}
+
+.enviar {
+    width: 46px;
+    height: 46px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--esmeralda);
+    color: #fff;
+}
+
+.enviar svg {
+    width: 21px;
+    height: 21px;
+}
+
+.enviar:hover:not(:disabled) {
+    background: var(--esmeralda-osc);
+}
+
+/* el microfono se pone rojo mientras graba */
+#btn-mic.grabando {
+    background: var(--error);
+    color: #fff;
+    animation: latido 1s infinite;
+}
+
+/* ===== panel de conversaciones anteriores ===== */
+.velo {
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    z-index: 10;
+}
+
+.panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    width: min(340px, 88vw);
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    background: var(--fondo-form);
+    box-shadow: -6px 0 24px #0006;
+}
+
+.panel-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 10px 10px 18px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.panel-cabecera h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+#lista-conversaciones {
+    flex: 1;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    overflow-y: auto;
+}
+
+#lista-conversaciones li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.conv {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--texto);
+    text-align: left;
+}
+
+.conv:hover,
+.conv.actual {
+    background: var(--burbuja-coni);
+}
+
+.conv b,
+.conv small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conv small {
+    color: var(--texto-suave);
+    font-size: 0.78rem;
+}
+
+.vacio {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--texto-suave);
+}
+
+/* ===== aviso para instalar en iPhone y mensajitos ===== */
+.aviso {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 20;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--esmeralda);
+    color: #fff;
+    box-shadow: 0 8px 30px #0008;
+}
+
+.aviso p {
+    margin: 0 0 8px;
+}
+
+.aviso button {
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--jaguar);
+    color: var(--selva);
+    font-weight: 700;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    z-index: 30;
+    max-width: min(420px, 90vw);
+    padding: 11px 18px;
+    border-radius: 14px;
+    background: #212b2a;
+    color: #fff;
+    font-size: 0.92rem;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 12px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* si la persona pidio menos animaciones en su sistema, se respetan */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}

@@ -1,0 +1,13 @@
+# --- necesarios ---
+Flask>=3.0
+Pillow>=10.0
+wikipedia
+ddgs
+requests
+beautifulsoup4
+# --- mensajes de voz (audio a texto) ---
+SpeechRecognition
+# --- para publicarlo en internet ---
+gunicorn
+# --- opcional: leer texto dentro de las fotos (ademas hay que instalar Tesseract) ---
+# pytesseract

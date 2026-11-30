@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport-fit=cover usa toda la pantalla (notch del iPhone) y
+         resizes-content hace que el teclado no tape la caja de texto -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>Coni - CONALEP Puebla</title>
+    <meta name="description" content="Coni, la asistente virtual de CONALEP Puebla">
+
+    <!-- ===== lo que convierte la pagina en una APP instalable ===== -->
+    <meta name="theme-color" content="#07594f">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+    <!-- iPhone: icono, nombre y modo pantalla completa -->
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Coni">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <!-- Iconos: se dibujan una sola vez aqui y se reutilizan con <use> -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+        <symbol id="i-enviar" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+        <symbol id="i-camara" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+        <symbol id="i-bocina" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+        <symbol id="i-silencio" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+        <symbol id="i-detener" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+        <symbol id="i-mas" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+        <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+        <symbol id="i-cerrar" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+        <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+        <symbol id="i-basura" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+        <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    </svg>
+
+    <div class="app">
+
+        <header class="encabezado">
+            <img class="avatar" src="/static/avatar_conalep.png" alt="Avatar de Coni" width="52" height="52">
+            <div class="titulo">
+                <h1>Coni</h1>
+                <!-- este texto cambia a "Escribiendo..." mientras Coni responde -->
+                <p id="estado">En línea · CONALEP Puebla</p>
+            </div>
+            <div class="acciones">
+                <button type="button" id="btn-instalar" class="icono oculto" aria-label="Instalar la app" title="Instalar la app">
+                    <svg><use href="#i-descargar"/></svg>
+                </button>
+                <button type="button" id="btn-voz-auto" class="icono" aria-pressed="false" aria-label="Leer las respuestas en voz alta" title="Leer las respuestas en voz alta">
+                    <svg><use href="#i-silencio"/></svg>
+                </button>
+                <button type="button" id="btn-historial" class="icono" aria-label="Ver conversaciones anteriores" title="Conversaciones anteriores">
+                    <svg><use href="#i-reloj"/></svg>
+                </button>
+                <button type="button" id="btn-nueva" class="icono" aria-label="Empezar una conversación nueva" title="Conversación nueva">
+                    <svg><use href="#i-mas"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- aqui JavaScript va poniendo las burbujas de mensajes -->
+        <main id="chat" aria-live="polite"></main>
+
+        <!-- botones de respuesta rapida (Carreras, Planteles...) -->
+        <div id="sugerencias" class="sugerencias"></div>
+
+        <!-- vista previa de la foto antes de enviarla -->
+        <div id="adjunto" class="barra oculto">
+            <img id="adjunto-vista" alt="Foto para enviar" width="44" height="44">
+            <span>Foto lista. Escribe un mensaje o envíala así.</span>
+            <button type="button" id="adjunto-quitar" class="icono chico" aria-label="Quitar la foto">
+                <svg><use href="#i-cerrar"/></svg>
+            </button>
+        </div>
+
+        <!-- aviso mientras se graba un audio -->
+        <div id="grabacion" class="barra grabando-barra oculto" role="status">
+            <span class="punto" aria-hidden="true"></span>
+            <span>Grabando <b id="tiempo">0:00</b> · toca el micrófono para enviar</span>
+            <button type="button" id="grabacion-cancelar" class="icono chico" aria-label="Cancelar la grabación">
+                <svg><use href="#i-cerrar"/></svg>
+            </button>
+        </div>
+
+        <form id="formulario" autocomplete="off">
+            <!-- en celular abre la camara o la galeria; en computadora, tus archivos -->
+            <input type="file" id="archivo-imagen" accept="image/*" hidden>
+            <button type="button" id="btn-imagen" class="icono oscuro" aria-label="Enviar una foto" title="Enviar una foto">
+                <svg><use href="#i-camara"/></svg>
+            </button>
+            <input type="text" id="pregunta" placeholder="Escribe tu pregunta..." maxlength="300" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" aria-label="Escribe tu pregunta">
+            <button type="button" id="btn-mic" class="icono oscuro" aria-label="Grabar un mensaje de voz" title="Grabar un mensaje de voz">
+                <svg><use href="#i-mic"/></svg>
+            </button>
+            <button type="submit" id="btn-enviar" class="enviar" aria-label="Enviar">
+                <svg><use href="#i-enviar"/></svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- panel con las conversaciones anteriores -->
+    <div id="velo" class="velo oculto"></div>
+    <aside id="panel-historial" class="panel oculto" aria-label="Conversaciones anteriores">
+        <div class="panel-cabecera">
+            <h2>Conversaciones</h2>
+            <button type="button" id="cerrar-historial" class="icono oscuro" aria-label="Cerrar">
+                <svg><use href="#i-cerrar"/></svg>
+            </button>
+        </div>
+        <ul id="lista-conversaciones"></ul>
+    </aside>
+
+    <!-- iPhone no tiene boton de instalar: se explica el paso a paso -->
+    <div id="aviso-ios" class="aviso oculto" role="dialog" aria-label="Cómo instalar en iPhone">
+        <p><b>Instala Coni en tu iPhone</b></p>
+        <p>Toca el botón <b>Compartir</b> del navegador y elige <b>Agregar a pantalla de inicio</b>.</p>
+        <button type="button" id="cerrar-aviso">Entendido</button>
+    </div>
+
+    <!-- mensajitos de error o confirmacion -->
+    <div id="aviso" class="toast" role="status"></div>
+
+    <script src="/static/script.js" defer></script>
+</body>
+</html>
